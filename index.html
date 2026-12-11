@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academic Quiz Portal | B.Sc. Information Technology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="portal-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="assets/nasc-logo.png" alt="Nandha Arts and Science College Logo" class="brand-logo" />
+        <div class="brand-titles">
+          <h1>ACADEMIC QUIZ</h1>
+          <p>Nandha Arts and Science College &bull; B.Sc. Information Technology Examination Portal</p>
+        </div>
+      </div>
+      <div class="header-actions" id="header-actions">
+        <div class="user-pill hidden" id="header-user-pill">
+          <strong id="header-user-name"></strong>
+          <span id="header-user-id"></span>
+        </div>
+        <button type="button" class="btn btn-header-outline hidden" id="btn-back-dashboard">Dashboard</button>
+        <button type="button" class="btn btn-header-outline hidden" id="btn-logout">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div id="global-alert" class="banner banner-error hidden" role="alert"></div>
+
+    <!-- VIEW 1: UNIFIED PORTAL LOGIN (Strictly 2 Fields: Student Name & Register Number) -->
+    <section id="view-login" class="login-shell">
+      <div class="login-hero">
+        <span class="hero-badge">University Examination System</span>
+        <h2>Academic Quiz &amp; Automated Certificate Portal</h2>
+        <p>
+          Complete topic-wise 25-question assessments or take the full 250-question comprehensive exam.
+          Score 50% or above to unlock your personalized Certificate of Achievement immediately.
+        </p>
+        <div class="hero-rules">
+          <div class="hero-rule-box">
+            <strong>10 Topics &amp; 250 Questions</strong>
+            <span>Take 25-question topics or all 250 questions at once</span>
+          </div>
+          <div class="hero-rule-box">
+            <strong>Smart Timing System</strong>
+            <span>30-min topic timer + extra-time alert; HH:MM:SS for full quiz</span>
+          </div>
+          <div class="hero-rule-box">
+            <strong>Selectable Certificate Design</strong>
+            <span>Preview &amp; choose Royal Black &amp; Gold or Purple Marble &amp; Gold</span>
+          </div>
+          <div class="hero-rule-box">
+            <strong>Auto-Save Protection</strong>
+            <span>Answers &amp; timer persist securely across page refreshes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card login-card">
+        <div id="login-error" class="banner banner-error hidden" role="alert"></div>
+
+        <form id="form-student-login" novalidate>
+          <h3>Portal Examination Login</h3>
+          <p class="login-sub">Enter your full Name and Register Number to access the Academic Quiz Portal.</p>
+          <div class="form-group">
+            <label for="stu-name">Student Name</label>
+            <input type="text" id="stu-name" class="form-control" placeholder="e.g. Karthik Raja S" required maxlength="80" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="stu-regno">Register Number</label>
+            <input type="text" id="stu-regno" class="form-control" placeholder="e.g. 25UIT001" required maxlength="30" autocomplete="username" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-student-submit">Enter Quiz Portal</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2: UNIFIED STUDENT DASHBOARD (+ INTEGRATED ADMIN PANEL FOR 25UINT033) -->
+    <section id="view-student-dashboard" class="hidden">
+      <div class="dashboard-top">
+        <div>
+          <h2>Welcome, <span id="dash-student-name">Student</span></h2>
+          <p>
+            Register Number: <strong id="dash-student-regno"></strong>
+            <span id="dash-admin-badge" class="badge badge-pass hidden" style="margin-left:8px;">Administrator Access</span>
+            &bull; Select a topic, take the full 250-question quiz, or choose your certificate design.
+          </p>
+        </div>
+        <button type="button" class="btn btn-gold" id="btn-refresh-dashboard">Refresh Status</button>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card"><span>Available Topics</span><strong id="kpi-total-topics">10</strong></div>
+        <div class="kpi-card"><span>Completed Attempts</span><strong id="kpi-completed-attempts">0</strong></div>
+        <div class="kpi-card"><span>Passed (&ge;50%)</span><strong id="kpi-passed-topics">0</strong></div>
+        <div class="kpi-card"><span>Certificates Earned</span><strong id="kpi-certs-earned">0</strong></div>
+      </div>
+
+      <div class="section-tabs">
+        <button type="button" class="section-tab active" data-stu-tab="topics">Quiz Topics &amp; 250-Q Exam</button>
+        <button type="button" class="section-tab" data-stu-tab="designs">Certificate Design Preview</button>
+        <button type="button" class="section-tab" data-stu-tab="history">Previous Results</button>
+        <button type="button" class="section-tab" data-stu-tab="certificates">My Certificates</button>
+        <button type="button" class="section-tab hidden" id="tab-btn-admin-control" data-stu-tab="admin">Admin Control Panel</button>
+      </div>
+
+      <!-- TAB 1: FULL 250Q BANNER + 10 TOPICS -->
+      <div id="stu-panel-topics">
+        <div id="all-250-banner"></div>
+        <div class="topics-grid" id="topics-grid"></div>
+      </div>
+
+      <!-- TAB 2: CERTIFICATE DESIGN PREVIEW & SELECTION -->
+      <div id="stu-panel-designs" class="hidden">
+        <div class="card" style="padding:22px;margin-bottom:20px;">
+          <h3 style="margin:0 0 6px;color:var(--navy-900);">Choose Your Certificate Design</h3>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
+            Preview both official Nandha Arts and Science College certificate templates below and select the design you want on your generated certificates.
+          </p>
+        </div>
+        <div class="design-picker-grid" id="design-picker-grid"></div>
+        <div class="card certificate-card">
+          <div class="certificate-actions">
+            <div>
+              <h3 style="margin:0;color:var(--navy-900);">Live Certificate Preview</h3>
+              <p style="margin:2px 0 0;font-size:0.85rem;color:var(--text-muted);">
+                Previewing your selected design with your registered name (<strong id="design-preview-owner"></strong>).
+              </p>
+            </div>
+            <span class="badge badge-pass" id="design-active-label">Selected: Royal Black &amp; Gold</span>
+          </div>
+          <div class="cert-canvas-wrap">
+            <canvas id="design-preview-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PREVIOUS RESULTS -->
+      <div id="stu-panel-history" class="hidden">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Quiz / Topic</th>
+                <th>Attempted</th>
+                <th>Correct / Wrong</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Status</th>
+                <th>Time Taken</th>
+                <th>Extra Time</th>
+                <th>Completed On</th>
+                <th>Certificate</th>
+              </tr>
+            </thead>
+            <tbody id="student-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: MY CERTIFICATES -->
+      <div id="stu-panel-certificates" class="hidden">
+        <div class="topics-grid" id="student-certs-grid"></div>
+      </div>
+
+      <!-- TAB 5: INTEGRATED ADMIN CONTROL PANEL (ONLY VISIBLE FOR ADMIN 25UINT033) -->
+      <div id="stu-panel-admin" class="hidden">
+        <div class="kpi-strip">
+          <div class="kpi-card"><span>Registered Students</span><strong id="adm-kpi-students">0</strong></div>
+          <div class="kpi-card"><span>Completed Quizzes</span><strong id="adm-kpi-completed">0</strong></div>
+          <div class="kpi-card"><span>Certificates Issued</span><strong id="adm-kpi-certs">0</strong></div>
+          <div class="kpi-card"><span>Avg. Score / Highest</span><strong id="adm-kpi-avg">0%</strong></div>
+        </div>
+
+        <div class="section-tabs" style="margin-bottom:14px;">
+          <button type="button" class="section-tab active" data-adm-tab="results">All Student Results</button>
+          <button type="button" class="section-tab" data-adm-tab="students">Registered Students</button>
+          <button type="button" class="section-tab" data-adm-tab="questions">10 Topics &amp; 250 Questions Bank</button>
+          <button type="button" class="btn btn-gold btn-sm" id="btn-adm-export-csv" style="margin-left:auto;">Export Results CSV</button>
+        </div>
+
+        <!-- Admin Sub-Tab 1: Results -->
+        <div id="adm-panel-results">
+          <div class="table-toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="adm-search-input" class="form-control" placeholder="Search name or register no..." />
+              <select id="adm-filter-topic" class="form-control"><option value="">All Topics &amp; 250-Q</option></select>
+              <select id="adm-filter-status" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="PASS">PASS (&ge;50%)</option>
+                <option value="FAIL">FAIL (&lt;50%)</option>
+                <option value="IN_PROGRESS">IN PROGRESS</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th>Student Name</th>
+                  <th>Register No.</th>
+                  <th>Topic / Quiz</th>
+                  <th>Total Qs</th>
+                  <th>Attempted</th>
+                  <th>Correct</th>
+                  <th>Wrong</th>
+                  <th>Marks</th>
+                  <th>%</th>
+                  <th>Status</th>
+                  <th>Started</th>
+                  <th>Completed</th>
+                  <th>Total Time</th>
+                  <th>Extra Time</th>
+                  <th>Certificate</th>
+                  <th>Manage</th>
+                </tr>
+              </thead>
+              <tbody id="adm-results-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Sub-Tab 2: Students -->
+        <div id="adm-panel-students" class="hidden">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th>Student Name</th>
+                  <th>Register Number</th>
+                  <th>Role</th>
+                  <th>Certificate Design</th>
+                  <th>First Login</th>
+                  <th>Last Login</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adm-students-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Sub-Tab 3: Questions -->
+        <div id="adm-panel-questions" class="hidden">
+          <div class="table-toolbar">
+            <div class="toolbar-filters">
+              <select id="adm-q-topic-select" class="form-control" style="max-width:420px;"></select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-adm-add-question">+ Add New Question</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Question</th>
+                  <th>Option A</th>
+                  <th>Option B</th>
+                  <th>Option C</th>
+                  <th>Option D</th>
+                  <th>Correct Answer</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adm-questions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACTIVE QUIZ INTERFACE (25Q Topic OR 250Q Comprehensive) -->
+    <section id="view-quiz" class="hidden">
+      <div class="exam-topbar">
+        <div class="exam-topic-info">
+          <h2 id="quiz-topic-title">Topic Title</h2>
+          <span id="quiz-progress-summary">Question 1 of 25 &bull; 0 Answered</span>
+        </div>
+        <div class="timer-group">
+          <span class="save-status" id="quiz-save-status">Answers auto-saved</span>
+          <div class="timer-box" id="quiz-timer-box">
+            <div>
+              <div class="timer-label" id="quiz-timer-label">Time Remaining</div>
+              <div class="timer-value" id="quiz-timer-value">30:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RED ALERT BANNER FOR EXTRA TIME (> 30 mins in individual topic) -->
+      <div id="extra-time-alert" class="red-alert-box hidden" role="alert">
+        <div>TIME LIMIT EXCEEDED! You are working beyond the allotted 30 minutes. Please complete and submit your quiz immediately.</div>
+        <div class="red-alert-extra" id="extra-time-counter">Extra Time Used: 00:00</div>
+      </div>
+
+      <div class="exam-layout">
+        <div class="card question-card">
+          <div class="q-header">
+            <div>
+              <span class="q-number-pill" id="q-number-pill">Question 1 of 25</span>
+              <span class="badge badge-neutral hidden" id="q-subtopic-pill" style="margin-left:8px;"></span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-clear-answer">Clear Selection</button>
+          </div>
+          <p class="q-text" id="q-text"></p>
+          <div class="options-list" id="q-options"></div>
+          <div class="q-footer">
+            <div>
+              <button type="button" class="btn btn-outline" id="btn-prev-q">&larr; Previous</button>
+              <button type="button" class="btn btn-primary" id="btn-next-q">Next &rarr;</button>
+            </div>
+            <button type="button" class="btn btn-gold" id="btn-open-submit-modal">Submit Quiz</button>
+          </div>
+        </div>
+
+        <aside class="card nav-panel">
+          <h4>Question Navigator</h4>
+          <div class="progress-track"><div class="progress-fill" id="quiz-progress-bar"></div></div>
+          <div class="progress-label" id="quiz-progress-label">0 / 25 Answered</div>
+          <div class="topic-jump-pills hidden" id="topic-jump-pills"></div>
+          <div class="q-grid q-grid-scroll" id="q-nav-grid"></div>
+          <div class="q-legend">
+            <span><span class="legend-swatch" style="background:#0f1f4b"></span>Answered</span>
+            <span><span class="legend-swatch" style="background:#ffffff;border:1.5px solid #dbe3ef"></span>Unanswered</span>
+            <span><span class="legend-swatch" style="background:#fff;border:2px solid #b88b1e"></span>Current</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-side-submit">Finish &amp; Submit Quiz</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 4: QUIZ RESULT & AUTOMATIC CERTIFICATE -->
+    <section id="view-result" class="hidden">
+      <div class="card result-card">
+        <div class="result-header">
+          <div>
+            <h2 id="res-topic-title" style="margin:0 0 4px;color:var(--navy-900);">Topic Result</h2>
+            <p id="res-subtitle" style="margin:0;color:var(--text-muted);font-size:0.9rem;"></p>
+          </div>
+          <span class="status-banner-pill" id="res-status-pill">PASS</span>
+        </div>
+
+        <div class="result-metrics">
+          <div class="metric-box"><span>Total Questions</span><strong id="res-total-q">25</strong></div>
+          <div class="metric-box"><span>Attempted</span><strong id="res-attempted-q">0</strong></div>
+          <div class="metric-box"><span>Correct Answers</span><strong id="res-correct-q">0</strong></div>
+          <div class="metric-box"><span>Wrong Answers</span><strong id="res-wrong-q">0</strong></div>
+          <div class="metric-box"><span>Marks Obtained</span><strong id="res-marks">0 / 25</strong></div>
+          <div class="metric-box"><span>Percentage</span><strong id="res-percentage">0%</strong></div>
+          <div class="metric-box"><span>Total Time Taken</span><strong id="res-total-time">00:00</strong></div>
+          <div class="metric-box"><span>Extra Time Used</span><strong id="res-extra-time">None</strong></div>
+        </div>
+
+        <div id="res-fail-box" class="banner banner-error hidden">
+          You scored below the 50% passing requirement. Review your preparation and retry this quiz to earn your certificate.
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary hidden" id="btn-retry-topic">Retry Quiz</button>
+          <button type="button" class="btn btn-outline" id="btn-result-back-dash">Back to Dashboard</button>
+        </div>
+      </div>
+
+      <div id="res-certificate-card" class="card certificate-card hidden">
+        <div class="certificate-actions">
+          <div>
+            <h3 style="margin:0;color:var(--navy-900);">Certificate of Achievement</h3>
+            <p style="margin:2px 0 0;font-size:0.85rem;color:var(--text-muted);">Automatically generated upon passing with 50% or above.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="res-cert-design-select" class="form-control" style="width:auto;padding:8px 12px;font-size:0.85rem;">
+              <option value="gold">Royal Black &amp; Gold</option>
+              <option value="purple">Purple Marble &amp; Gold</option>
+            </select>
+            <button type="button" class="btn btn-gold" id="btn-download-cert-pdf">Download Certificate PDF</button>
+            <button type="button" class="btn btn-primary" id="btn-print-cert">Print Certificate</button>
+          </div>
+        </div>
+        <div class="cert-canvas-wrap">
+          <canvas id="result-cert-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirm Submit Quiz Modal -->
+  <div id="modal-submit-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Confirm Quiz Submission</h3>
+      </div>
+      <p id="submit-confirm-summary" style="color:var(--text-muted);margin-top:0;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="btn-cancel-submit">Continue Reviewing</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-submit">Submit Final Answers</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Preview Modal (Dashboard & Admin View) -->
+  <div id="modal-cert-preview" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h3>Certificate of Achievement Preview</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-cert-modal">Close</button>
+      </div>
+      <div class="cert-canvas-wrap" style="margin-bottom:16px;">
+        <canvas id="modal-cert-canvas"></canvas>
+      </div>
+      <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;">
+        <select id="modal-cert-design-select" class="form-control" style="width:auto;padding:8px 12px;font-size:0.85rem;">
+          <option value="gold">Royal Black &amp; Gold</option>
+          <option value="purple">Purple Marble &amp; Gold</option>
+        </select>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" id="btn-modal-download-pdf">Download Certificate PDF</button>
+          <button type="button" class="btn btn-primary" id="btn-modal-print-cert">Print Certificate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Add/Edit Question Modal -->
+  <div id="modal-question-editor" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="q-editor-title">Add Question</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-q-editor">Close</button>
+      </div>
+      <form id="form-question-editor">
+        <input type="hidden" id="edit-q-id" />
+        <div class="form-group">
+          <label for="edit-q-text">Question Text</label>
+          <textarea id="edit-q-text" class="form-control" rows="3" required></textarea>
+        </div>
+        <div class="form-group"><label for="edit-opt-a">Option A</label><input type="text" id="edit-opt-a" class="form-control" required /></div>
+        <div class="form-group"><label for="edit-opt-b">Option B</label><input type="text" id="edit-opt-b" class="form-control" required /></div>
+        <div class="form-group"><label for="edit-opt-c">Option C</label><input type="text" id="edit-opt-c" class="form-control" required /></div>
+        <div class="form-group"><label for="edit-opt-d">Option D</label><input type="text" id="edit-opt-d" class="form-control" required /></div>
+        <div class="form-group">
+          <label for="edit-correct">Correct Answer</label>
+          <select id="edit-correct" class="form-control">
+            <option value="0">A</option>
+            <option value="1">B</option>
+            <option value="2">C</option>
+            <option value="3">D</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="btn-cancel-q-editor">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="print-certificate-area"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/certificate.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
